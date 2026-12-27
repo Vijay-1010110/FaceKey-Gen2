@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceKey · Expression comparison</title>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;background:#10161e;color:#eef3f8;font:16px/1.5 system-ui,sans-serif}
+ main{max-width:1300px;padding:3vh 3vw;margin:auto}
+ h1{font-size:clamp(22px,3vw,34px);font-weight:600;letter-spacing:-.03em;margin:0}
+ p{margin:6px 0 18px;color:#b7c5d2}
+ header,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ header{justify-content:space-between}
+ output{font:18px ui-monospace,monospace;color:#93ead8}
+ select,button{font:inherit;background:#202c39;color:white;border:1px solid #465566;padding:8px 12px;border-radius:6px;cursor:pointer}
+ button:hover{background:#34485e}
+ section{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin:18px 0}
+ figure{margin:0;min-width:0;overflow:hidden;border-radius:9px;background:#202731}
+ figcaption{padding:10px 14px;font-size:14px;font-weight:600}
+ figure:last-child figcaption{background:#225349;color:#bcfff0}
+ video,img{width:100%;height:min(54vh,43vw);object-fit:cover;object-position:50% 40%;display:block}
+ video,#reference{object-position:46% center}
+ [hidden]{display:none}
+ footer{font-size:13px;color:#a9bbce}a{color:#9ddddd}
+ @media(max-width:700px){section{gap:5px}figcaption{padding:7px;font-size:12px}main{padding:12px}button,select{padding:6px;font-size:14px}}
+</style>
+<main>
+<header><h1>Expression comparison</h1><output id="time"></output></header>
+<p>Compare the same moment in the recording and both versions of the avatar.</p>
+<nav><button id="prev">← Previous</button><select id="choice" aria-label="Reference moment"></select><button id="next">Next →</button>
+<a id="versions" href="?legacy">Earlier renderer comparison</a></nav>
+<section>
+<figure><figcaption>Reference</figcaption><img id="reference" alt="Source video frame"><video hidden id="source" muted playsinline preload="none" src="../video_references/oxfam_i_hear_you.mp4"></video></figure>
+<figure><figcaption>Before</figcaption><img id="before" alt="Original avatar render"></figure>
+<figure><figcaption>Updated</figcaption><img id="after" alt="Updated avatar render"></figure>
+</section>
+<p id="note" role="status"></p>
+<footer>Static pose checks from one clip. Projected landmarks depend on the face, pose and camera. The earlier renderer comparison uses a fixed head.
+<br>Reference video · <a href="https://www.youtube.com/watch?v=z87Vp-Rm9E8">I Hear You: Margot Robbie</a>, Oxfam Australia, 2016 · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Silent local stream, framed for comparison.</footer>
+</main>
+<script>
+const legacy = new URLSearchParams(location.search).has("legacy");
+const points = legacy ? [
+[0,35.077,"Closed smile"], [1,35.577,"Side glance"], [2,36.036,"Lowered brows"],
+[3,37.579,"Open mouth"], [4,38.038,"Blink"], [5,38.830,"Wide vowel"],
+[6,39.998,"Smile"], [7,41.625,"Wide smile"], [8,48.173,"Blink and smile"],
+[9,82.624,"Lips together"], [10,117.200,"Rounded lips"], [11,130.964,"Blink"],
+[12,152.110,"Pucker"], [13,154.529,"Side glance"]] : [
+[0,22.564,"Broad smile"], [1,38.914,"Open vowel"], [2,64.523,"Tilt and brows"],
+[3,90.882,"Turn left"], [4,96.638,"Turn right"], [5,99.516,"Smile and tilt"]];
+const el = id => document.getElementById(id);
+const video = el("source"), choice = el("choice");
+if (legacy) {
+  el("reference").hidden = true;
+  video.hidden = false;
+  video.preload = "auto";
+  el("versions").textContent = "Latest tracking comparison";
+  el("versions").href = "review.html";
+}
+for (const [i,t,label] of points) choice.add(new Option(t.toFixed(3)+" s · "+label,i));
+function select(index) {
+  choice.selectedIndex = (index+points.length)%points.length;
+  const [id,t] = points[choice.selectedIndex];
+  el("time").value = t.toFixed(3)+" s";
+  if (!legacy) {
+    el("reference").src = "source_pts/"+id+".png";
+    el("before").src = "head_resume/"+id+".png";
+    el("after").src = "landmarks/"+id+".png";
+    return;
+  }
+  el("before").src = "baseline/"+id+".png";
+  el("after").src = "tuned/"+id+".png";
+  if (video.readyState >= 1) {
+    // Timestamps shown to milliseconds. Seek just inside the source sample.
+    video.currentTime = t + .002;
+  }
+}
+video.onloadedmetadata = () => select(choice.selectedIndex);
+video.onerror = () => el("note").textContent = "Open this file locally in a browser with MP4 support, keeping the video_references folder alongside expression_check.";
+choice.onchange = () => select(choice.selectedIndex);
+el("next").onclick = () => select(choice.selectedIndex+1);
+el("prev").onclick = () => select(choice.selectedIndex-1);
+select(legacy ? 6 : 1);
+</script>
+</html>

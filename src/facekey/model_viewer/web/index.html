@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FaceKey model view</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #151a23; color: #dce5ef; font: 13px sans-serif; }
+    #status { position: absolute; left: 12px; top: 12px; pointer-events: none; background: #17202be8; padding: 8px 10px; border-radius: 5px; max-width: 80%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="status">Choose a GLB model to begin.</div>
+  <script src="morphs.js"></script>
+  <script src="head.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>

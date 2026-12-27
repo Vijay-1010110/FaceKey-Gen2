@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "facekey-ai"
+version = "0.1.0"
+description = "Local research tools for facial motion measurement"
+requires-python = ">=3.11,<3.14"
+dependencies = ["numpy>=2,<3", "av>=14,<18", "PySide6>=6.8,<7", "mediapipe>=0.10.21,<0.11", "opencv-contrib-python>=4.8,<6", "Pillow>=10,<13"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+facekey-lab = "facekey.visualization.app:main"
+facekey-export-controls = "facekey.retarget:main"
+facekey-live-capture = "facekey.live_capture:main"
+facekey-expression-inspector = "facekey.model_viewer.app:main"
+facekey-inspector-control = "facekey.model_viewer.cli:main"
+facekey-inspector-mcp = "facekey.model_viewer.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"facekey.model_viewer" = ["web/*.html", "web/*.js", "web/vendor/*.js", "web/vendor/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
